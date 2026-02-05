@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rihem Majdoub - Data Science Portfolio</title>
+    
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;700&family=Space+Grotesk:wght@300;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* --- VARIABLES & THEME (PALETTE NUDE) --- */
+        :root {
+            --bg-dark: #171614; 
+            --card-bg: rgba(104, 104, 112, 0.7); 
+            --primary: #748bad; 
+            --primary-glow: rgba(159, 195, 214, 0.5);
+            --secondary: #e0d0c9; 
+            --text-main: #fafaf9;
+            --text-muted: #f5f1ef;
+            --border: rgba(230, 204, 178, 0.15);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; scroll-behavior: smooth; }
+        
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            font-family: 'Outfit', sans-serif;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* --- BACKGROUND --- */
+        .background-wrapper { position: fixed; top: 0; left: 0; width: 100%; height: 100vh; z-index: -1; overflow: hidden; pointer-events: none; }
+        .orb { position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.5; animation: floatOrb 20s infinite alternate ease-in-out; }
+        .orb-1 { width: 400px; height: 400px; background: var(--primary); top: -100px; left: -100px; }
+        .orb-2 { width: 500px; height: 500px; background: var(--secondary); bottom: -100px; right: -100px; animation-delay: -5s; }
+        .orb-3 { width: 300px; height: 300px; background: var(--primary); top: 40%; left: 30%; opacity: 0.3; animation-duration: 30s; }
+        .grid-overlay { position: absolute; inset: 0; background-image: linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px); background-size: 50px 50px; mask-image: radial-gradient(circle at center, black 40%, transparent 100%); }
+        @keyframes floatOrb { 0% { transform: translate(0, 0) scale(1); } 50% { transform: translate(50px, 80px) scale(1.1); } 100% { transform: translate(-30px, -50px) scale(0.9); } }
+
+        /* --- UTILS --- */
+        .container { max-width: 1100px; margin: 0 auto; padding: 0 24px; position: relative; z-index: 10; }
+        h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
+        .section-title { font-size: 2.5rem; margin-bottom: 3rem; display: flex; align-items: center; gap: 1rem; }
+        .section-title::before { content: ''; color: var(--primary); font-family: monospace; }
+        .gradient-text { background: linear-gradient(135deg, #fff 30%, var(--primary) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+        /* --- NAV --- */
+        nav { position: fixed; top: 0; width: 100%; z-index: 100; background: rgba(10, 9, 8, 0.8); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); }
+        .nav-inner { display: flex; justify-content: space-between; align-items: center; height: 70px; }
+        .logo { font-weight: 700; font-size: 1.25rem; letter-spacing: -0.5px; }
+        .logo span { color: var(--primary); }
+        .nav-links { display: flex; gap: 2rem; }
+        .nav-links a { color: var(--text-muted); text-decoration: none; font-size: 0.9rem; transition: 0.3s; }
+        .nav-links a:hover { color: var(--primary); }
+
+        /* --- HERO --- */
+        .hero { min-height: 95vh; display: flex; align-items: center; padding-top: 60px; }
+        .hero-grid { display: grid; grid-template-columns: 1.2fr 1fr; align-items: center; gap: 3rem; width: 100%; }
+        .hero-tag { display: inline-block; padding: 6px 16px; border-radius: 50px; background: rgba(230, 204, 178, 0.1); border: 1px solid var(--border); color: var(--primary); font-size: 0.85rem; font-weight: 600; margin-bottom: 1.5rem; }
+        .hero h1 { font-size: clamp(3rem, 5vw, 4.5rem); line-height: 1.1; margin-bottom: 1.5rem; font-weight: 700; }
+        .hero p { color: var(--text-muted); font-size: 1.15rem; line-height: 1.6; max-width: 540px; margin-bottom: 2.5rem; }
+        .btn-group { display: flex; gap: 15px; flex-wrap: wrap; }
+        .btn-glow { padding: 14px 32px; background: var(--primary); color: #0a0908; border: none; border-radius: 50px; font-weight: 600; cursor: pointer; transition: 0.3s; position: relative; overflow: hidden; box-shadow: 0 0 20px var(--primary-glow); text-decoration: none; display: inline-flex; align-items: center; gap: 8px; }
+        .btn-glow:hover { transform: translateY(-2px); box-shadow: 0 0 35px var(--primary-glow); }
+        .btn-outline { padding: 14px 32px; background: transparent; color: white; border: 1px solid var(--border); border-radius: 50px; font-weight: 600; cursor: pointer; transition: 0.3s; text-decoration: none; display: inline-flex; align-items: center; }
+        .btn-outline:hover { border-color: var(--primary); background: rgba(230, 204, 178, 0.05); }
+
+        /* --- PHOTO & FLOATING CARDS (NOUVEAU) --- */
+        .photo-container { position: relative; width: 380px; height: 380px; margin: 0 auto; display: flex; justify-content: center; align-items: center; }
+        
+        .photo-frame {
+            width: 100%; height: 100%;
+            background: linear-gradient(135deg, rgba(255,255,255,0.1), rgba(255,255,255,0.01));
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border);
+            border-radius: 24px; padding: 10px;
+            transform: rotate(-5deg); transition: 0.5s ease-out;
+            position: relative; z-index: 5;
+        }
+        .photo-frame:hover { transform: rotate(0deg) scale(1.02); }
+        .photo-img { width: 100%; height: 100%; object-fit: cover; border-radius: 18px; filter: grayscale(20%); transition: 0.5s; }
+        .photo-frame:hover .photo-img { filter: grayscale(0%); }
+
+        /* Style des cartes flottantes */
+        .float-card {
+            position: absolute;
+            background: rgba(40, 35, 30, 0.85); /* Fond sombre mais translucide */
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border);
+            padding: 12px 20px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+            z-index: 10; /* Au dessus de la photo frame */
+            min-width: 160px;
+            animation: floatCard 6s ease-in-out infinite;
+        }
+
+        .float-card span { font-weight: 600; font-size: 0.95rem; color: var(--text-main); }
+        .float-card .icon-wrap { 
+            display: flex; align-items: center; justify-content: center;
+            width: 32px; height: 32px; border-radius: 8px;
+        }
+
+        /* Carte Data Science (Haut Gauche) */
+        .card-ds {
+            top: 20px; left: -30px;
+            border-left: 3px solid var(--primary);
+        }
+        .card-ds .icon-wrap { background: rgba(116, 139, 173, 0.2); color: var(--primary); }
+
+        /* Carte Fullstack (Bas Droite) */
+        .card-fs {
+            bottom: 40px; right: -30px;
+            border-right: 3px solid var(--secondary);
+            animation-delay: -3s; /* Décalage animation */
+        }
+        .card-fs .icon-wrap { background: rgba(224, 208, 201, 0.2); color: var(--secondary); }
+
+        @keyframes floatCard {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+
+        /* --- BENTO & SECTIONS --- */
+        .bento-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; }
+        .glass-card { background: var(--card-bg); backdrop-filter: blur(10px); border: 1px solid var(--border); border-radius: 20px; padding: 2rem; transition: 0.3s; height: 100%; display: flex; flex-direction: column; }
+        .glass-card:hover { border-color: var(--primary); transform: translateY(-5px); }
+        .tech-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 1.5rem; }
+        .tag { background: rgba(230, 204, 178, 0.08); padding: 5px 12px; border-radius: 20px; font-size: 0.75rem; border: 1px solid var(--border); color: var(--primary); }
+
+        /* --- CERTIFICATS --- */
+        .cert-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 16px; padding: 1.5rem; display: flex; align-items: start; gap: 1rem; transition: 0.3s; }
+        .cert-card:hover { border-color: var(--secondary); background: rgba(192, 132, 108, 0.1); }
+        .cert-icon { min-width: 40px; height: 40px; border-radius: 8px; background: rgba(192, 132, 108, 0.2); display: flex; align-items: center; justify-content: center; color: var(--secondary); }
+
+        /* --- TIMELINE --- */
+        .timeline-container { border-left: 2px solid var(--border); margin-left: 10px; padding: 20px 0 20px 30px; }
+        .timeline-item { position: relative; margin-bottom: 40px; }
+        .timeline-dot { position: absolute; left: -37px; top: 5px; width: 12px; height: 12px; background: var(--bg-dark); border: 2px solid var(--primary); border-radius: 50%; box-shadow: 0 0 10px var(--primary-glow); }
+        .timeline-date { font-size: 0.85rem; color: var(--primary); font-family: monospace; margin-bottom: 5px; display: block; }
+
+        /* --- CONTACT --- */
+        .contact-section { text-align: center; padding: 5rem 0; border-top: 1px solid var(--border); margin-top: 5rem; }
+        .social-icons { display: flex; justify-content: center; gap: 20px; margin-top: 2rem; }
+        .icon-box { width: 50px; height: 50px; border-radius: 12px; background: rgba(255,255,255,0.05); display: flex; align-items: center; justify-content: center; color: white; transition: 0.3s; border: 1px solid var(--border); }
+        .icon-box:hover { background: var(--primary); color: var(--bg-dark); transform: scale(1.1); }
+
+        @media (max-width: 900px) {
+            .hero-grid { grid-template-columns: 1fr; text-align: center; gap: 3rem; }
+            .photo-container { margin-top: 2rem; width: 300px; height: 300px; }
+            .card-ds { left: -10px; top: 10px; }
+            .card-fs { right: -10px; bottom: 30px; }
+            .hero h1 { font-size: 2.8rem; }
+            .nav-links { display: none; }
+            .btn-group { justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="background-wrapper">
+        <div class="grid-overlay"></div>
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+    </div>
+
+    <div id="root"></div>
+
+    <script type="text/babel">
+        
+        // --- DATA ---
+        const data = {
+            photo: "./maphoto.jpg",
+            cvLink: "./cvpng.png", 
+            name: "Rihem Majdoub",
+            title: "Data Science Engineering Student",
+            about: "Bridging the gap between raw data and strategic decisions. Currently completing my Engineering Cycle in Data Science, backed by a strong foundation in Business Intelligence and Fullstack Development.",
+            skills: {
+                data: ["Python", "Pandas & Scikit", "Machine Learning", "SQL / NoSQL", "PowerBI", "Talend"],
+                dev: ["Angular", "Spring Boot", "Java", "Git", "REST APIs"]
+            },
+            timeline: [
+                { year: "2025 - Present", title: "Engineering Cycle in Data Science", place: "Engineering School", desc: "Advanced specialization in Big Data, AI, and Deep Learning algorithms." },
+                { year: "2025 (Graduated)", title: "Degree in Business Computing (BI)", place: "University of Management", desc: "Specialized in Business Intelligence (Info de Gestion)." },
+                { year: "2022", title: "Baccalaureate", place: "High School", desc: "Mathematics & Experimental Sciences." }
+            ],
+            certifications: [
+                { title: "Spring Boot Developer", issuer: "Udemy / Official", date: "2024" },
+                { title: "Angular Frontend Master", issuer: "Coursera", date: "2024" },
+                { title: "IBM Data Science", issuer: "IBM", date: "2023" },
+                { title: "AWS Cloud Practitioner", issuer: "Amazon AWS", date: "2023" }
+            ],
+            projects: [
+                { title: "Churn Prediction Model", desc: "ML model predicting customer attrition using Random Forest, 85% accuracy.", tags: ["Python", "Scikit-Learn"] },
+                { title: "Sales BI Dashboard", desc: "Interactive PowerBI dashboard connecting to a SQL warehouse to track KPIs.", tags: ["PowerBI", "SQL", "ETL"] },
+                { title: "Data Management App", desc: "Fullstack app. Spring Boot API for data processing and Angular UI.", tags: ["Angular", "Spring Boot"] }
+            ],
+            contact: {
+                email: "rihem.majdoub@email.com",
+                linkedin: "https://linkedin.com/in/rihem",
+                github: "https://github.com/rihem"
+            }
+        };
+
+        // --- COMPONENTS ---
+
+        const Navbar = () => (
+            <nav>
+                <div className="container nav-inner">
+                    <div className="logo">Rihem<span> Majdoub </span></div>
+                    <div className="nav-links">
+                        <a href="#about">About</a>
+                        <a href="#timeline">Journey</a>
+                        <a href="#certifications">Certificates</a>
+                        <a href="#projects">Projects</a>
+                    </div>
+                </div>
+            </nav>
+        );
+
+        const Hero = () => (
+            <header className="container hero">
+                <div className="hero-grid">
+                    <div>
+                        <span className="hero-tag">Open to Opportunities</span>
+                        <h1>
+                            Turning Complex Data into <br />
+                            <span className="gradient-text">Smart Solutions.</span>
+                        </h1>
+                        <p>{data.about}</p>
+                        <div className="btn-group">
+                            <a href={data.cvLink} className="btn-glow" download>
+                                <i data-lucide="download" size={20}></i> Download CV
+                            </a>
+                            <a href="#contact" className="btn-outline">
+                                Contact Me
+                            </a>
+                        </div>
+                    </div>
+                    
+                    {/* PHOTO AREA WITH FLOATING CARDS */}
+                    <div className="photo-container">
+                        
+                        {/* Floating Card 1: Data Science */}
+                        <div className="float-card card-ds">
+                            <div className="icon-wrap">
+                                <i data-lucide="database" size={18}></i>
+                            </div>
+                            <span>Data Scientist</span>
+                        </div>
+
+                        {/* Floating Card 2: Fullstack */}
+                        <div className="float-card card-fs">
+                            <div className="icon-wrap">
+                                <i data-lucide="code-2" size={18}></i>
+                            </div>
+                            <span>Fullstack Dev</span>
+                        </div>
+
+                        <div className="photo-frame">
+                            <img src={data.photo} alt={data.name} className="photo-img" />
+                        </div>
+                    </div>
+                </div>
+            </header>
+        );
+
+        const About = () => (
+            <section id="about" className="container" style={{paddingTop: '6rem'}}>
+                <h2 className="section-title">Technical Arsenal</h2>
+                <div className="bento-grid">
+                    <div className="glass-card">
+                        <i data-lucide="brain-circuit" size={40} color="var(--primary)" style={{marginBottom:'1.5rem'}}></i>
+                        <h3>Data Science & BI</h3>
+                        <p style={{marginTop:'1rem', color:'var(--text-muted)'}}>
+                            Extracting value from data through cleaning, analysis, and predictive modeling.
+                        </p>
+                        <div className="tech-tags">{data.skills.data.map((s,i) => <span key={i} className="tag">{s}</span>)}</div>
+                    </div>
+                    <div className="glass-card">
+                        <i data-lucide="layers" size={40} color="var(--secondary)" style={{marginBottom:'1.5rem'}}></i>
+                        <h3>Engineering & Dev</h3>
+                        <p style={{marginTop:'1rem', color:'var(--text-muted)'}}>
+                            Building robust applications and APIs to deploy models and visualize results.
+                        </p>
+                        <div className="tech-tags">{data.skills.dev.map((s,i) => <span key={i} className="tag">{s}</span>)}</div>
+                    </div>
+                </div>
+            </section>
+        );
+
+        const Timeline = () => (
+            <section id="timeline" className="container" style={{paddingTop: '6rem'}}>
+                <h2 className="section-title">My Journey</h2>
+                <div className="timeline-container">
+                    {data.timeline.map((item, i) => (
+                        <div key={i} className="timeline-item">
+                            <div className="timeline-dot"></div>
+                            <span className="timeline-date">{item.year}</span>
+                            <h3 style={{fontSize:'1.25rem', marginBottom:'0.5rem'}}>{item.title}</h3>
+                            <span style={{color:'var(--primary)', fontSize:'0.9rem', display:'block', marginBottom:'0.5rem'}}>{item.place}</span>
+                            <p style={{color:'var(--text-muted)', maxWidth:'600px'}}>{item.desc}</p>
+                        </div>
+                    ))}
+                </div>
+            </section>
+        );
+
+        const Certifications = () => (
+            <section id="certifications" className="container" style={{paddingTop: '6rem'}}>
+                <h2 className="section-title">Certifications</h2>
+                <div className="bento-grid">
+                    {data.certifications.map((cert, i) => (
+                        <div key={i} className="cert-card">
+                            <div className="cert-icon">
+                                <i data-lucide="award" size={20}></i>
+                            </div>
+                            <div>
+                                <h3 style={{fontSize:'1.1rem', marginBottom:'0.2rem'}}>{cert.title}</h3>
+                                <div style={{fontSize:'0.85rem', color:'var(--text-muted)'}}>
+                                    {cert.issuer} • {cert.date}
+                                </div>
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            </section>
+        );
+
+        const Projects = () => (
+            <section id="projects" className="container" style={{paddingTop: '6rem'}}>
+                <h2 className="section-title">Selected Projects</h2>
+                <div className="bento-grid">
+                    {data.projects.map((proj, i) => (
+                        <div key={i} className="glass-card">
+                            <div style={{display:'flex', justifyContent:'space-between'}}>
+                                <i data-lucide="folder-git" color="var(--text-muted)"></i>
+                            </div>
+                            <h3 style={{marginTop:'1.5rem'}}>{proj.title}</h3>
+                            <p style={{marginTop:'0.5rem', color:'var(--text-muted)', fontSize:'0.95rem'}}>{proj.desc}</p>
+                            <div className="tech-tags">{proj.tags.map((t,k) => <span key={k} className="tag">{t}</span>)}</div>
+                        </div>
+                    ))}
+                </div>
+            </section>
+        );
+
+        const Contact = () => (
+            <footer id="contact" className="container contact-section">
+                <h2 style={{fontSize:'3rem', marginBottom:'1rem'}}>Let's Connect</h2>
+                <p style={{color:'var(--text-muted)', fontSize:'1.2rem'}}>Ready to collaborate on Data or Web projects?</p>
+                <div className="social-icons">
+                    <a href={`mailto:${data.contact.email}`} className="icon-box"><i data-lucide="mail"></i></a>
+                    <a href={data.contact.linkedin} className="icon-box"><i data-lucide="linkedin"></i></a>
+                    <a href={data.contact.github} className="icon-box"><i data-lucide="github"></i></a>
+                </div>
+                <div style={{marginTop:'3rem', color:'rgba(255,255,255,0.2)'}}>
+                    © 2026 Rihem Majdoub. Data Science Portfolio.
+                </div>
+            </footer>
+        );
+
+        const App = () => {
+            React.useEffect(() => {
+                lucide.createIcons();
+            }, []);
+
+            return (
+                <>
+                    <Navbar />
+                    <Hero />
+                    <About />
+                    <Timeline />
+                    <Certifications />
+                    <Projects />
+                    <Contact />
+                </>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
